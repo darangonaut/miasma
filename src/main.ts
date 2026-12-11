@@ -88,7 +88,7 @@ let diaryShownAt = 0;
 function openDiary(title: string, text: string): void {
   $('.diary-title').textContent = title;
   $('.diary-text').textContent = text;
-  $('.diary-close').textContent = t('diaryClose');
+  $('.diary-close').textContent = hintText('diaryClose');
   diary.hidden = false;
   diaryOpen = true;
   diaryShownAt = performance.now();
@@ -306,7 +306,13 @@ window.addEventListener('keydown', (e) => {
     // Medzerník je aj skok: len nové stlačenie a až chvíľu po zobrazení obrazovky.
     e.preventDefault();
     if (e.code === 'Space' && (e.repeat || performance.now() - doneShownAt < 500)) return;
-    $<HTMLButtonElement>('.next').click();
+    // Tlačidlo vybrané klávesnicou (tovar v lekárni, „Znova“) sa stlačí samo, inak „Ďalej“.
+    const focused = document.activeElement;
+    const target =
+      focused instanceof HTMLButtonElement && done.contains(focused)
+        ? focused
+        : $<HTMLButtonElement>('.next');
+    target.click();
   }
 });
 document.addEventListener('visibilitychange', () => {

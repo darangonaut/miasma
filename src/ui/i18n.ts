@@ -77,6 +77,7 @@ const en = {
   keyToast: 'A key! Somewhere there is a locked door.',
   diaryTitle: 'From the plague doctor’s diary',
   diaryClose: 'Press any key to continue',
+  diaryCloseTouch: 'Tap to continue',
   prologue:
     'Anno Domini 1348. The city is quarantined behind its walls and you are the last plague doctor still walking its streets. Burn the plague nests, help those who can still be helped, and light the pyres. Fire purifies.',
   page1:
@@ -261,6 +262,7 @@ const sk: Record<Key, string> = {
   keyToast: 'Kľúč! Niekde sú zamknuté dvere.',
   diaryTitle: 'Z denníka morového lekára',
   diaryClose: 'Pokračuj ľubovoľným klávesom',
+  diaryCloseTouch: 'Pokračuj ťuknutím',
   prologue:
     'Rok Pána 1348. Mesto je za hradbami v karanténe a ty si posledný morový lekár, ktorý ešte chodí jeho ulicami. Spáľ morové hniezda, pomôž tým, ktorým sa ešte dá, a zapáľ hranice. Oheň očisťuje.',
   page1:
@@ -442,6 +444,7 @@ const cs: Record<Key, string> = {
   keyToast: 'Klíč! Někde jsou zamčené dveře.',
   diaryTitle: 'Z deníku morového lékaře',
   diaryClose: 'Pokračuj libovolnou klávesou',
+  diaryCloseTouch: 'Pokračuj klepnutím',
   prologue:
     'Léta Páně 1348. Město je za hradbami v karanténě a ty jsi poslední morový lékař, který ještě chodí jeho ulicemi. Spal morová hnízda, pomoz těm, kterým se ještě dá, a zapal hranice. Oheň očišťuje.',
   page1:
