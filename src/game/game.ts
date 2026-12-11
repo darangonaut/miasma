@@ -924,9 +924,12 @@ export class Game {
     if (this.state !== 'play') return;
     const c = this.center;
     const feet = this.player.y + PLAYER_H;
+    // Počas strnutia po zvone mimo poradia mreža nepraskne a záplava stojí (no zabíja ďalej).
+    const frozen = this.still > 0;
     for (const t of this.tides) {
-      t.timer += dt;
+      if (!frozen) t.timer += dt;
       if (t.state === 'sealed' || t.state === 'rumble') {
+        if (frozen) continue;
         if (t.state === 'sealed' && Math.abs(c.x - t.x) < TIDE_RUMBLE && feet < t.y + 8) {
           t.state = 'rumble';
           this.events.push({ type: 'grateRumble', x: t.x, y: t.y });
@@ -939,7 +942,9 @@ export class Game {
         }
         continue;
       }
-      if (t.state === 'flood') {
+      if (frozen) {
+        // Záplava stojí na mieste; nižšie sa len kontroluje, či niekoho nezalieva.
+      } else if (t.state === 'flood') {
         t.front = Math.min(t.x + TIDE_REACH, t.front + TIDE_SPEED * dt);
         if (t.front >= t.x + TIDE_REACH) {
           t.state = 'drain';
@@ -1002,7 +1007,7 @@ export class Game {
 
   /**
    * Zvon mimo poradia: jeden úder bez varovania, potom krátke ticho, v ktorom strnú prízraky,
-   * potkany aj nakazení. Keď sa svet pohne, nakazení v dosahu zvonu idú hľadať miesto, kde
+   * potkany, nakazení, krysí príliv aj padajúce murivo (cencúle). Keď sa svet pohne, nakazení v dosahu zvonu idú hľadať miesto, kde
    * lekár stál pri údere. Neudrie tesne pred riadnym zvonom ani počas besnenia.
    */
   private updateStray(dt: number): void {
@@ -1400,8 +1405,11 @@ export class Game {
 
   private updateIcicles(dt: number): void {
     const c = this.center;
+    // Počas strnutia po zvone mimo poradia sa cencúle neuvoľnia ani nepadajú (no zabíjajú ďalej).
+    const frozen = this.still > 0 && this.state === 'play';
     for (const ic of this.icicles) {
       if (ic.state === 'gone') continue;
+      if (frozen && ic.state !== 'fall') continue;
       if (ic.state === 'hang') {
         // Spadne, keď hráč prechádza pod ním.
         if (
@@ -1421,8 +1429,10 @@ export class Game {
         if (ic.timer <= 0) ic.state = 'fall';
         continue;
       }
-      ic.vy = Math.min(420, ic.vy + ICICLE_GRAVITY * dt);
-      ic.y += ic.vy * dt;
+      if (!frozen) {
+        ic.vy = Math.min(420, ic.vy + ICICLE_GRAVITY * dt);
+        ic.y += ic.vy * dt;
+      }
       const tip = ic.y + 12;
       if (
         this.state === 'play' &&

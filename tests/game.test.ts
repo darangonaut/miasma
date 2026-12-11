@@ -727,6 +727,38 @@ describe('nové svety', () => {
     expect(run(game, 60).some((e) => e.type === 'strayBell')).toBe(false);
   });
 
+  it('počas strnutia po zvone mimo poradia stojí aj príliv a cencúle', () => {
+    const street = [
+      '#########################################',
+      '                         v               ',
+      '                                         ',
+      ' PT                                      E',
+      '#########################################',
+    ];
+    const game = make(street);
+    game.nextBell = 999;
+    for (let t = 0; t < 3 && game.tides[0]!.state !== 'flood'; t += DT)
+      game.step(DT, { ...NO_INPUT, right: true });
+    const tide = game.tides[0]!;
+    expect(tide.state).toBe('flood');
+    const ic = game.icicles[0]!;
+    ic.state = 'fall';
+    ic.vy = 100;
+    game.still = 1;
+    const front = tide.front;
+    const y = ic.y;
+    // Lekár stojí mimo záplavy aj cencúľa, svet okolo neho strnul.
+    game.player.x = 38 * TILE;
+    for (let t = 0; t < 0.5; t += DT) game.step(DT, NO_INPUT);
+    expect(tide.front).toBe(front);
+    expect(ic.y).toBe(y);
+    expect(game.still).toBeGreaterThan(0);
+    run(game, 1);
+    expect(game.still).toBe(0);
+    expect(tide.front).toBeGreaterThan(front);
+    expect(ic.y).toBeGreaterThan(y);
+  });
+
   it('zvon mimo poradia neudrie tesne pred riadnym zvonom', () => {
     const game = make(FLAT);
     game.strayAt = 0.2;
